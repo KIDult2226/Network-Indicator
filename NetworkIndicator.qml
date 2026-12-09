@@ -13,7 +13,7 @@ PluginComponent {
 
     QtObject {
         id: dims
-        readonly property real popoutWidth: 340
+        readonly property real popoutWidth: 420
         readonly property real panelHeightRatio: 0.75
         readonly property real cardMinHeight: 70
         readonly property real chipMinHeight: 32
@@ -69,6 +69,13 @@ PluginComponent {
     property real _tempDeltaTx: 0       // temp storage for current cycle
     property real unsavedBytes: 0       // bytes accumulated since last disk write
 
+    // ── Per-process usage (local dux-shell `dgop.processNet` via NetUsageService) ──
+    property bool processPolling: false
+    readonly property int processLimit: 8
+    readonly property var processSource: (typeof NetUsageService !== "undefined") ? NetUsageService.processes : []
+    readonly property var processList: root.processSource.slice(0, root.processLimit)
+    readonly property bool processLoading: (typeof NetUsageService !== "undefined") ? NetUsageService.loading : false
+
     // ── Offline reason detection (uses DMS NetworkService) ──
     property bool _dmsNetworkAvailable: typeof DMSNetworkService !== "undefined" && DMSNetworkService.networkAvailable
     property string offlineReason: {
@@ -119,10 +126,23 @@ PluginComponent {
     }
 
     function formatDateLabel(dateStr) {
-        // "yyyy-MM-dd" → "Mon DD" e.g. "May 16"
+        // "yyyy-MM-dd" → localized "Mon DD" / "M月D日"
         var d = new Date(dateStr + "T00:00:00");
-        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-        return months[d.getMonth()] + " " + d.getDate();
+        var months = [
+            I18n.trFor("networkIndicator", "Jan"),
+            I18n.trFor("networkIndicator", "Feb"),
+            I18n.trFor("networkIndicator", "Mar"),
+            I18n.trFor("networkIndicator", "Apr"),
+            I18n.trFor("networkIndicator", "May"),
+            I18n.trFor("networkIndicator", "Jun"),
+            I18n.trFor("networkIndicator", "Jul"),
+            I18n.trFor("networkIndicator", "Aug"),
+            I18n.trFor("networkIndicator", "Sep"),
+            I18n.trFor("networkIndicator", "Oct"),
+            I18n.trFor("networkIndicator", "Nov"),
+            I18n.trFor("networkIndicator", "Dec")
+        ];
+        return I18n.trFor("networkIndicator", "%1 %2").replace("%1", months[d.getMonth()]).replace("%2", String(d.getDate()));
     }
 
     function getCurrentDateKey() {
@@ -274,6 +294,53 @@ PluginComponent {
         return sum;
     }
 
+    // ── Process sampling via the shell's dgop.processNet RPC ──
+    function formatRateCompact(bytes) {
+        if (bytes < 1024) return Math.round(bytes) + "B/s";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + "K/s";
+        return (bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0) + "M/s";
+    }
+
+    function processIcon(row) {
+        var name = ((row.name || "") + " " + (row.command || "")).toLowerCase();
+        if (name.indexOf("chrome") >= 0 || name.indexOf("firefox") >= 0 || name.indexOf("msedge") >= 0 || name.indexOf("zen") >= 0 || name.indexOf("chromium") >= 0)
+            return "public";
+        if (name.indexOf("curl") >= 0 || name.indexOf("wget") >= 0 || name.indexOf("aria2") >= 0)
+            return "download";
+        if (name.indexOf("ssh") >= 0 || name.indexOf("sftp") >= 0)
+            return "terminal";
+        if (name.indexOf("qq") >= 0 || name.indexOf("wechat") >= 0 || name.indexOf("discord") >= 0 || name.indexOf("telegram") >= 0)
+            return "forum";
+        if (name.indexOf("mihomo") >= 0 || name.indexOf("clash") >= 0 || name.indexOf("v2ray") >= 0 || name.indexOf("sing-box") >= 0)
+            return "vpn_lock";
+        if (name.indexOf("sync") >= 0 || name.indexOf("dropbox") >= 0 || name.indexOf("onedrive") >= 0)
+            return "sync";
+        if (name.indexOf("steam") >= 0 || name.indexOf("game") >= 0)
+            return "sports_esports";
+        if (name.indexOf("docker") >= 0 || name.indexOf("containerd") >= 0)
+            return "deployed_code";
+        if (name.indexOf("code") >= 0 || name.indexOf("bun") >= 0 || name.indexOf("node") >= 0)
+            return "code";
+        return "dns";
+    }
+
+    function refreshProcesses() {
+        if (typeof NetUsageService === "undefined")
+            return;
+        NetUsageService.refresh();
+    }
+
+    function startProcessPolling() {
+        if (typeof NetUsageService === "undefined")
+            return;
+        root.processPolling = true;
+        root.refreshProcesses();
+    }
+
+    function stopProcessPolling() {
+        root.processPolling = false;
+    }
+
     // ── Stable ListModel caches (avoid Repeater model rebuild on poll) ──
     ListModel { id: networksModel }
     ListModel { id: historyModel }
@@ -342,6 +409,15 @@ PluginComponent {
                 root.saveUsageData();
             }
         }
+    }
+
+    // ── Refresh per-process rates only while the popout is open ──
+    Timer {
+        id: processTimer
+        interval: 1200
+        repeat: true
+        running: root.processPolling
+        onTriggered: root.refreshProcesses()
     }
 
     // ── Timer to check internet connectivity (20s if connected, 5s if offline) ──
@@ -905,8 +981,10 @@ PluginComponent {
             onVisibleChanged: {
                 if (visible) {
                     root.historyExpanded = false;
+                    root.startProcessPolling();
                 } else {
                     root.selectedNetworkFilter = "All";
+                    root.stopProcessPolling();
                 }
             }
 
@@ -930,7 +1008,7 @@ PluginComponent {
                             spacing: 2
 
                             StyledText {
-                                text: "Network Indicator"
+                                text: I18n.trFor("networkIndicator", "Network Indicator")
                                 font.pixelSize: Theme.fontSizeLarge
                                 font.weight: Font.Bold
                                 color: Theme.surfaceText
@@ -940,7 +1018,7 @@ PluginComponent {
 
                             StyledText {
                                 visible: !root.interfaceFound
-                                text: root.offlineReason === "wifi_off" ? "WiFi is turned off" : "Not connected to any network"
+                                text: root.offlineReason === "wifi_off" ? I18n.trFor("networkIndicator", "WiFi is turned off") : I18n.trFor("networkIndicator", "Not connected to any network")
                                 font.pixelSize: Theme.fontSizeSmall
                                 color: Theme.error
                                 horizontalAlignment: Text.AlignHCenter
@@ -976,7 +1054,7 @@ PluginComponent {
                                     spacing: 2
 
                                     StyledText {
-                                        text: root.connectivityState === "portal" ? "Sign-in required" : "No internet access"
+                                        text: root.connectivityState === "portal" ? I18n.trFor("networkIndicator", "Sign-in required") : I18n.trFor("networkIndicator", "No internet access")
                                         font.pixelSize: Theme.fontSizeMedium
                                         font.weight: Font.Bold
                                         color: Theme.warning
@@ -984,7 +1062,7 @@ PluginComponent {
                                         elide: Text.ElideRight
                                     }
                                     StyledText {
-                                        text: root.connectivityState === "portal" ? "This network requires you to log in" : "Check your router or internet connection"
+                                        text: root.connectivityState === "portal" ? I18n.trFor("networkIndicator", "This network requires you to log in") : I18n.trFor("networkIndicator", "Check your router or internet connection")
                                         font.pixelSize: Theme.fontSizeSmall
                                         color: Theme.surfaceVariantText
                                         width: parent.width
@@ -1029,8 +1107,8 @@ PluginComponent {
 
                                     StyledText {
                                         text: root.offlineReason === "wifi_off"
-                                            ? "WiFi is turned off"
-                                            : "No network connection"
+                                            ? I18n.trFor("networkIndicator", "WiFi is turned off")
+                                            : I18n.trFor("networkIndicator", "No network connection")
                                         font.pixelSize: Theme.fontSizeMedium
                                         font.weight: Font.Bold
                                         color: Theme.surfaceText
@@ -1039,8 +1117,8 @@ PluginComponent {
                                     }
                                     StyledText {
                                         text: root.offlineReason === "wifi_off"
-                                            ? "Click to enable WiFi"
-                                            : "Click to browse available networks"
+                                            ? I18n.trFor("networkIndicator", "Click to enable WiFi")
+                                            : I18n.trFor("networkIndicator", "Click to browse available networks")
                                         font.pixelSize: Theme.fontSizeSmall
                                         color: Theme.surfaceVariantText
                                         width: parent.width
@@ -1132,6 +1210,133 @@ PluginComponent {
                             }
                         }
 
+                    // ── Live per-process usage (local fork extension) ──
+                    StyledRect {
+                        id: processesCard
+                        width: parent.width
+                        implicitHeight: Math.max(dims.cardMinHeight, processesCol.implicitHeight + Theme.spacingM * 2)
+                        radius: Theme.cornerRadius
+                        color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.5)
+
+                        Column {
+                            id: processesCol
+                            anchors.fill: parent
+                            anchors.margins: Theme.spacingM
+                            spacing: Theme.spacingXS
+
+                            Row {
+                                id: processesHeader
+                                width: parent.width
+                                spacing: Theme.spacingS
+
+                                DIcon {
+                                    id: processesIcon
+                                    name: "network_check"
+                                    size: Theme.iconSizeSmall + 2
+                                    color: Theme.surfaceVariantText
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                StyledText {
+                                    id: processesTitle
+                                    text: I18n.trFor("networkIndicator", "Processes")
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.weight: Font.Bold
+                                    color: Theme.surfaceVariantText
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                            }
+
+                            DButtonGroup {
+                                id: processSortGroup
+
+                                width: parent.width
+                                fillWidth: true
+                                size: "small"
+                                checkEnabled: false
+                                model: [{
+                                        "text": I18n.trFor("networkIndicator", "Total")
+                                    }, {
+                                        "text": I18n.trFor("networkIndicator", "Download")
+                                    }, {
+                                        "text": I18n.trFor("networkIndicator", "Upload")
+                                    }]
+                                currentIndex: (typeof NetUsageService !== "undefined") ? (NetUsageService.sortBy === "rx" ? 1 : NetUsageService.sortBy === "tx" ? 2 : 0) : 0
+                                onSelectionChanged: (index, selected) => {
+                                    if (!selected || typeof NetUsageService === "undefined")
+                                        return;
+                                    NetUsageService.sortBy = index === 1 ? "rx" : index === 2 ? "tx" : "total";
+                                }
+                            }
+
+                            Column {
+                                id: processRowsColumn
+                                width: parent.width
+                                spacing: 2
+
+                                Repeater {
+                                    model: root.processList
+
+                                    Row {
+                                        id: processRow
+                                        required property var modelData
+
+                                        width: processRowsColumn.width
+                                        height: 24
+                                        spacing: 6
+
+                                        DIcon {
+                                            name: root.processIcon(processRow.modelData)
+                                            size: 14
+                                            color: Theme.surfaceVariantText
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        StyledText {
+                                            width: Math.max(0, processRowsColumn.width - 14 - 72 - 72 - 18)
+                                            text: processRow.modelData.name || ("[" + processRow.modelData.pid + "]")
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            color: Theme.surfaceText
+                                            wrapMode: Text.NoWrap
+                                            elide: Text.ElideRight
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        StyledText {
+                                            width: 72
+                                            text: "↓ " + root.formatRateCompact(processRow.modelData.rxRate || 0)
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            color: Theme.primary
+                                            horizontalAlignment: Text.AlignRight
+                                            wrapMode: Text.NoWrap
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        StyledText {
+                                            width: 72
+                                            text: "↑ " + root.formatRateCompact(processRow.modelData.txRate || 0)
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            color: Theme.error
+                                            horizontalAlignment: Text.AlignRight
+                                            wrapMode: Text.NoWrap
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                    }
+                                }
+                            }
+
+                            StyledText {
+                                width: parent.width
+                                visible: root.processList.length === 0
+                                text: root.processLoading ? I18n.trFor("networkIndicator", "Sampling…") : I18n.trFor("networkIndicator", "No network activity")
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: Theme.surfaceVariantText
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                        }
+                    }
+
                     // ── Data Used Today (clickable to expand history) ──
                     StyledRect {
                         id: dataUsedCard
@@ -1161,7 +1366,7 @@ PluginComponent {
                                 width: parent.width - dataUsageIcon.width - Theme.spacingM - expandIcon.width - Theme.spacingM
 
                                 StyledText {
-                                    text: "Data Used Today"
+                                    text: I18n.trFor("networkIndicator", "Data Used Today")
                                     font.pixelSize: Theme.fontSizeSmall
                                     color: Theme.surfaceVariantText
                                 }
@@ -1235,7 +1440,7 @@ PluginComponent {
                         id: historyLabel
                         anchors.top: parent.top
                         width: parent.width - Theme.spacingM
-                        text: "Last 30 Days"
+                        text: I18n.trFor("networkIndicator", "Last 30 Days")
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Font.Bold
                         color: Theme.surfaceVariantText
@@ -1278,7 +1483,7 @@ PluginComponent {
                                     StyledText {
                                         id: filterText
                                         anchors.centerIn: parent
-                                        text: filterChip.name
+                                        text: filterChip.name === "All" ? I18n.trFor("networkIndicator", "All") : filterChip.name
                                         font.pixelSize: Theme.fontSizeSmall
                                         font.weight: root.selectedNetworkFilter === filterChip.name ? Font.Bold : Font.Normal
                                         color: root.selectedNetworkFilter === filterChip.name ? Theme.primary : Theme.surfaceVariantText
@@ -1350,7 +1555,7 @@ PluginComponent {
                                 // Date label
                                 StyledText {
                                     id: dateLabel
-                                    text: historyRow.date === root.todayKey ? "Today" : historyRow.label
+                                    text: historyRow.date === root.todayKey ? I18n.trFor("networkIndicator", "Today") : historyRow.label
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: historyRow.date === root.todayKey ? Font.Bold : Font.Normal
                                     color: historyRow.date === root.todayKey ? Theme.primary : Theme.surfaceVariantText
@@ -1420,7 +1625,7 @@ PluginComponent {
                                 anchors.rightMargin: Theme.spacingS
 
                                 StyledText {
-                                    text: "Total"
+                                    text: I18n.trFor("networkIndicator", "Total")
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: Font.Bold
                                     color: Theme.surfaceText

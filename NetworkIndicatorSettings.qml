@@ -10,7 +10,8 @@ PluginSettings {
     id: root
     pluginId: "networkIndicator"
 
-    property var interfaceOptions: ["Auto-detect"]
+    readonly property string autoLabel: I18n.trFor("networkIndicator", "Auto-detect")
+    property var interfaceOptions: [autoLabel]
     property var interfaceValues: ["auto"]
 
     function refreshInterfaces() {
@@ -45,7 +46,7 @@ PluginSettings {
                 var newValues = root.interfaceValues.slice();
                 var newOptions = root.interfaceOptions.slice();
                 newValues.push(dev);
-                newOptions.push(dev + " (" + type + ")");
+                newOptions.push(dev + " (" + (type === "Physical" ? I18n.trFor("networkIndicator", "Physical") : I18n.trFor("networkIndicator", "Virtual")) + ")");
                 root.interfaceValues = newValues;
                 root.interfaceOptions = newOptions;
             }
@@ -58,7 +59,7 @@ PluginSettings {
 
     StyledText {
         width: parent.width
-        text: "Network Indicator"
+        text: I18n.trFor("networkIndicator", "Network Indicator")
         font.pixelSize: Theme.fontSizeLarge
         font.weight: Font.Bold
         color: Theme.surfaceText
@@ -66,7 +67,7 @@ PluginSettings {
 
     StyledText {
         width: parent.width
-        text: "Monitor your network upload and download speeds in real time."
+        text: I18n.trFor("networkIndicator", "Monitor your network upload and download speeds in real time.")
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.surfaceVariantText
         wrapMode: Text.WordWrap
@@ -74,8 +75,8 @@ PluginSettings {
 
     SliderSetting {
         settingKey: "updateInterval"
-        label: "Update Interval"
-        description: "How often to poll network statistics"
+        label: I18n.trFor("networkIndicator", "Update Interval")
+        description: I18n.trFor("networkIndicator", "How often to poll network statistics")
         defaultValue: 2
         minimum: 1
         maximum: 10
@@ -91,15 +92,15 @@ PluginSettings {
             anchors.left: parent.left
             anchors.right: refreshBtn.left
             anchors.rightMargin: Theme.spacingS
-            text: "Interface"
-            description: "Select a specific network interface to track, or let the plugin automatically detect the active connection."
+            text: I18n.trFor("networkIndicator", "Interface")
+            description: I18n.trFor("networkIndicator", "Select a specific network interface to track, or let the plugin automatically detect the active connection.")
             options: root.interfaceOptions
             currentValue: {
                 var settings = root.findSettings();
-                if (!settings) return "Auto-detect";
+                if (!settings) return root.autoLabel;
                 var saved = settings.loadValue("preferredInterface", "auto");
                 var idx = root.interfaceValues.indexOf(saved);
-                return idx >= 0 ? root.interfaceOptions[idx] : "Auto-detect";
+                return idx >= 0 ? root.interfaceOptions[idx] : root.autoLabel;
             }
             onValueChanged: newValue => {
                 var idx = root.interfaceOptions.indexOf(newValue);
@@ -139,7 +140,7 @@ PluginSettings {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    root.interfaceOptions = ["Auto-detect"];
+                    root.interfaceOptions = [root.autoLabel];
                     root.interfaceValues = ["auto"];
                     refreshAnim.running = true;
                     root.refreshInterfaces();
@@ -150,10 +151,10 @@ PluginSettings {
 
     SelectionSetting {
         settingKey: "displayUnit"
-        label: "Display Unit"
-        description: "Unit for speed display"
+        label: I18n.trFor("networkIndicator", "Display Unit")
+        description: I18n.trFor("networkIndicator", "Unit for speed display")
         options: [
-            { label: "Auto (B/s → KB/s → MB/s)", value: "auto" },
+            { label: I18n.trFor("networkIndicator", "Auto (B/s → KB/s → MB/s)"), value: "auto" },
             { label: "KB/s", value: "kbps" },
             { label: "MB/s", value: "mbps" }
         ]
@@ -162,19 +163,19 @@ PluginSettings {
 
     SelectionSetting {
         settingKey: "displayMode"
-        label: "Display Mode"
-        description: "Show upload and download separately, or as a single combined speed"
+        label: I18n.trFor("networkIndicator", "Display Mode")
+        description: I18n.trFor("networkIndicator", "Show upload and download separately, or as a single combined speed")
         options: [
-            { label: "Separate (↓ + ↑)", value: "separate" },
-            { label: "Combined (total speed)", value: "combined" }
+            { label: I18n.trFor("networkIndicator", "Separate (↓ + ↑)"), value: "separate" },
+            { label: I18n.trFor("networkIndicator", "Combined (total speed)"), value: "combined" }
         ]
         defaultValue: "separate"
     }
 
     ToggleSetting {
         settingKey: "checkConnectivity"
-        label: "Check Internet Connectivity"
-        description: "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks."
+        label: I18n.trFor("networkIndicator", "Check Internet Connectivity")
+        description: I18n.trFor("networkIndicator", "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks.")
         defaultValue: true
     }
 }
