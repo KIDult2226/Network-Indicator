@@ -1,0 +1,152 @@
+{
+  "Network Indicator": {
+    "Network Indicator": "网络指示器"
+  },
+  "WiFi is turned off": {
+    "WiFi is turned off": "Wi-Fi 已关闭"
+  },
+  "Not connected to any network": {
+    "Not connected to any network": "未连接任何网络"
+  },
+  "Sign-in required": {
+    "Sign-in required": "需要登录"
+  },
+  "No internet access": {
+    "No internet access": "无互联网访问"
+  },
+  "This network requires you to log in": {
+    "This network requires you to log in": "此网络需要登录"
+  },
+  "Check your router or internet connection": {
+    "Check your router or internet connection": "请检查路由器或互联网连接"
+  },
+  "No network connection": {
+    "No network connection": "无网络连接"
+  },
+  "Click to enable WiFi": {
+    "Click to enable WiFi": "点击启用 Wi-Fi"
+  },
+  "Click to browse available networks": {
+    "Click to browse available networks": "点击浏览可用网络"
+  },
+  "Data Used Today": {
+    "Data Used Today": "今日流量"
+  },
+  "Last 30 Days": {
+    "Last 30 Days": "最近 30 天"
+  },
+  "Today": {
+    "Today": "今天"
+  },
+  "Total": {
+    "Total": "总计"
+  },
+  "Download": {
+    "Download": "下载"
+  },
+  "Upload": {
+    "Upload": "上传"
+  },
+  "Processes": {
+    "Processes": "进程"
+  },
+  "Sampling…": {
+    "Sampling…": "采样中…"
+  },
+  "No network activity": {
+    "No network activity": "暂无网络活动"
+  },
+  "All": {
+    "All": "全部"
+  },
+  "%1 %2": {
+    "%1 %2": "%1%2日"
+  },
+  "Jan": {
+    "Jan": "1月"
+  },
+  "Feb": {
+    "Feb": "2月"
+  },
+  "Mar": {
+    "Mar": "3月"
+  },
+  "Apr": {
+    "Apr": "4月"
+  },
+  "May": {
+    "May": "5月"
+  },
+  "Jun": {
+    "Jun": "6月"
+  },
+  "Jul": {
+    "Jul": "7月"
+  },
+  "Aug": {
+    "Aug": "8月"
+  },
+  "Sep": {
+    "Sep": "9月"
+  },
+  "Oct": {
+    "Oct": "10月"
+  },
+  "Nov": {
+    "Nov": "11月"
+  },
+  "Dec": {
+    "Dec": "12月"
+  },
+  "Monitor your network upload and download speeds in real time.": {
+    "Monitor your network upload and download speeds in real time.": "实时监控网络上传与下载速度。"
+  },
+  "Update Interval": {
+    "Update Interval": "更新间隔"
+  },
+  "How often to poll network statistics": {
+    "How often to poll network statistics": "轮询网络统计的频率"
+  },
+  "Interface": {
+    "Interface": "网络接口"
+  },
+  "Select a specific network interface to track, or let the plugin automatically detect the active connection.": {
+    "Select a specific network interface to track, or let the plugin automatically detect the active connection.": "选择要跟踪的网卡，或让插件自动检测当前连接。"
+  },
+  "Auto-detect": {
+    "Auto-detect": "自动检测"
+  },
+  "Physical": {
+    "Physical": "物理"
+  },
+  "Virtual": {
+    "Virtual": "虚拟"
+  },
+  "Display Unit": {
+    "Display Unit": "显示单位"
+  },
+  "Unit for speed display": {
+    "Unit for speed display": "速度显示单位"
+  },
+  "Auto (B/s → KB/s → MB/s)": {
+    "Auto (B/s → KB/s → MB/s)": "自动（B/s → KB/s → MB/s）"
+  },
+  "Display Mode": {
+    "Display Mode": "显示模式"
+  },
+  "Show upload and download separately, or as a single combined speed": {
+    "Show upload and download separately, or as a single combined speed": "分别显示上传/下载，或合并为总速度"
+  },
+  "Separate (↓ + ↑)": {
+    "Separate (↓ + ↑)": "分开显示（↓ + ↑）"
+  },
+  "Combined (total speed)": {
+    "Combined (total speed)": "合并显示（总速度）"
+  },
+  "Check Internet Connectivity": {
+    "Check Internet Connectivity": "检查互联网连通性"
+  },
+  "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks.": {
+    "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks.": "定期通过 NetworkManager 或备用端点（gstatic.com、nmcheck.gnome.org）检查实际互联网可达性。若不想发出外部连通性检查，可关闭此选项。"
+  }
+}
