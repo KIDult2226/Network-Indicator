@@ -21,7 +21,7 @@ PluginSettings {
     function findSettings() {
         let item = root;
         while (item) {
-            if (item.saveValue !== undefined && item.loadValue !== undefined)
+            if ("saveValue" in item && "loadValue" in item)
                 return item;
             item = item.parent;
         }

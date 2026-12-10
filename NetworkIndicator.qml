@@ -166,8 +166,8 @@ PluginComponent {
 
         // Migrate legacy data
         var keys = Object.keys(safeDays);
-        for (var i = 0; i < keys.length; i++) {
-            var day = safeDays[keys[i]];
+        for (let i = 0; i < keys.length; i++) {
+            let day = safeDays[keys[i]];
             if (!day.networks) {
                 day.networks = { "unknown": { rx: day.rx || 0, tx: day.tx || 0 } };
             }
@@ -222,7 +222,7 @@ PluginComponent {
         var cutoffStr = Qt.formatDate(cutoff, "yyyy-MM-dd");
 
         var keys = Object.keys(usageData.days);
-        for (var i = 0; i < keys.length; i++) {
+        for (let i = 0; i < keys.length; i++) {
             if (keys[i] < cutoffStr) {
                 delete usageData.days[keys[i]];
             }
@@ -234,11 +234,11 @@ PluginComponent {
         if (!usageData || !usageData.days) return ["All"];
         var nets = {"All": true};
         var keys = Object.keys(usageData.days);
-        for (var i = 0; i < keys.length; i++) {
-            var n = usageData.days[keys[i]].networks;
+        for (let i = 0; i < keys.length; i++) {
+            let n = usageData.days[keys[i]].networks;
             if (n) {
-                var nKeys = Object.keys(n);
-                for (var j = 0; j < nKeys.length; j++) {
+                let nKeys = Object.keys(n);
+                for (let j = 0; j < nKeys.length; j++) {
                     nets[nKeys[j]] = true;
                 }
             }
@@ -252,10 +252,10 @@ PluginComponent {
         var entries = [];
         var keys = Object.keys(usageData.days);
         keys.sort().reverse();
-        for (var i = 0; i < keys.length; i++) {
-            var day = usageData.days[keys[i]];
-            var r = 0;
-            var t = 0;
+        for (let i = 0; i < keys.length; i++) {
+            let day = usageData.days[keys[i]];
+            let r = 0;
+            let t = 0;
             if (selectedNetworkFilter === "All") {
                 r = day.rx || 0;
                 t = day.tx || 0;
@@ -278,7 +278,7 @@ PluginComponent {
     function getMaxDailyUsage() {
         var entries = getHistoryEntries();
         var max = 0;
-        for (var i = 0; i < entries.length; i++) {
+        for (let i = 0; i < entries.length; i++) {
             if (entries[i].total > max) max = entries[i].total;
         }
         return max > 0 ? max : 1;
@@ -288,7 +288,7 @@ PluginComponent {
     function getOverallUsage() {
         var entries = getHistoryEntries();
         var sum = 0;
-        for (var i = 0; i < entries.length; i++) {
+        for (let i = 0; i < entries.length; i++) {
             sum += entries[i].total;
         }
         return sum;
@@ -348,7 +348,7 @@ PluginComponent {
     function refreshNetworksModel() {
         var nets = root.getAvailableNetworks();
         networksModel.clear();
-        for (var i = 0; i < nets.length; i++) {
+        for (let i = 0; i < nets.length; i++) {
             networksModel.append({ "name": nets[i] });
         }
     }
@@ -356,7 +356,7 @@ PluginComponent {
     function refreshHistoryModel() {
         var entries = root.getHistoryEntries();
         historyModel.clear();
-        for (var i = 0; i < entries.length; i++) {
+        for (let i = 0; i < entries.length; i++) {
             historyModel.append(entries[i]);
         }
     }
@@ -476,9 +476,9 @@ PluginComponent {
         stdout: SplitParser {
             onRead: line => {
                 if (line.startsWith("CONNECTIVITY:")) {
-                    var parts = line.split(":");
-                    var status = parts[1] ? parts[1].trim() : "unknown";
-                    var source = parts[2] ? parts[2].trim() : "unknown";
+                    let parts = line.split(":");
+                    let status = parts[1] ? parts[1].trim() : "unknown";
+                    let source = parts[2] ? parts[2].trim() : "unknown";
 
                     if (status === "full") {
                         root._consecutiveFailures = 0;
@@ -536,8 +536,8 @@ PluginComponent {
         // Default routes (destination and mask 00000000), first physical one wins
         procNetRoute.reload();
         var routes = (procNetRoute.text() || "").split("\n");
-        for (var i = 1; i < routes.length; i++) {
-            var cols = routes[i].trim().split(/\s+/);
+        for (let i = 1; i < routes.length; i++) {
+            let cols = routes[i].trim().split(/\s+/);
             if (cols.length > 7 && cols[1] === "00000000" && cols[7] === "00000000" && ifaceIsPhysical(cols[0])) {
                 return cols[0];
             }
@@ -546,10 +546,10 @@ PluginComponent {
         // No usable default route: first physical interface that is up with carrier, else first up/unknown one
         var names = Object.keys(devLines).sort();
         var fallback = "";
-        for (var j = 0; j < names.length; j++) {
-            var dev = names[j];
+        for (let j = 0; j < names.length; j++) {
+            let dev = names[j];
             if (!ifaceIsPhysical(dev)) continue;
-            var state = readSysFile("/sys/class/net/" + dev + "/operstate");
+            let state = readSysFile("/sys/class/net/" + dev + "/operstate");
             if (state === "up" && readSysFile("/sys/class/net/" + dev + "/carrier") === "1") return dev;
             if (!fallback && (state === "up" || state === "unknown")) fallback = dev;
         }
@@ -566,8 +566,8 @@ PluginComponent {
         procNetDev.reload();
         var devLines = {};
         var lines = (procNetDev.text() || "").split("\n");
-        for (var i = 0; i < lines.length; i++) {
-            var idx = lines[i].indexOf(":");
+        for (let i = 0; i < lines.length; i++) {
+            let idx = lines[i].indexOf(":");
             if (idx > 0) devLines[lines[i].substring(0, idx).trim()] = lines[i];
         }
 
@@ -594,9 +594,9 @@ PluginComponent {
 
     function handleStatLine(line) {
         if (line.startsWith("SSID:")) {
-            var sparts = line.split(":");
-            var sIface = sparts[1];
-            var sSsid = sparts.slice(2).join(":").trim(); // Handle SSIDs with colons
+            let sparts = line.split(":");
+            let sIface = sparts[1];
+            let sSsid = sparts.slice(2).join(":").trim(); // Handle SSIDs with colons
             if (sIface === root._activeIfaceThisCycle) {
                 root._activeSsidThisCycle = sSsid || "unknown";
             }
@@ -605,9 +605,9 @@ PluginComponent {
 
         // Handle operstate lines — they come after the /proc/net/dev output
         if (line.startsWith("OPSTATE:")) {
-            var oparts = line.split(":");
-            var oIface = oparts[1];
-            var oState = oparts[2];
+            let oparts = line.split(":");
+            let oIface = oparts[1];
+            let oState = oparts[2];
             // If this is the interface we picked this cycle, mark offline when down
             if (oIface === root._activeIfaceThisCycle && oState === "down") {
                 root._foundThisCycle = false;
@@ -641,15 +641,15 @@ PluginComponent {
         // ── First poll after loading saved data: recover gap ──
         if (root.firstPollAfterLoad) {
             root.firstPollAfterLoad = false;
-            var savedRx = root.usageData.lastRxBytes || -1;
-            var savedTx = root.usageData.lastTxBytes || -1;
-            var savedIface = root.usageData.lastInterface || "";
+            let savedRx = root.usageData.lastRxBytes || -1;
+            let savedTx = root.usageData.lastTxBytes || -1;
+            let savedIface = root.usageData.lastInterface || "";
 
             // Only recover gap if same interface (different interface = unreliable counters)
             if (savedRx >= 0 && savedTx >= 0 && savedIface === ifaceName) {
                 // Counters grew since last save → data accumulated while plugin was off
-                var gapRx = rxBytes - savedRx;
-                var gapTx = txBytes - savedTx;
+                let gapRx = rxBytes - savedRx;
+                let gapTx = txBytes - savedTx;
                 if (gapRx >= 0 && gapTx >= 0) {
                     root._tempDeltaRx = gapRx;
                     root._tempDeltaTx = gapTx;
@@ -667,9 +667,9 @@ PluginComponent {
 
         // ── Normal delta accumulation ──
         if (root.prevRxBytes >= 0 && root.prevTxBytes >= 0 && root.prevIface === ifaceName) {
-            var deltaRx = rxBytes - root.prevRxBytes;
-            var deltaTx = txBytes - root.prevTxBytes;
-            var elapsed = root.updateInterval;
+            let deltaRx = rxBytes - root.prevRxBytes;
+            let deltaTx = txBytes - root.prevTxBytes;
+            let elapsed = root.updateInterval;
 
             // Speed calculation
             root.downloadSpeed = Math.max(0, deltaRx / elapsed);
@@ -710,21 +710,21 @@ PluginComponent {
             root.currentNetworkName = root._activeSsidThisCycle || root._cachedSsid || root._activeIfaceThisCycle;
 
             if (root._tempDeltaRx > 0 || root._tempDeltaTx > 0) {
-                var net = root.todayNetworks[root.currentNetworkName] || { rx: 0, tx: 0 };
+                let net = root.todayNetworks[root.currentNetworkName] || { rx: 0, tx: 0 };
                 net.rx += root._tempDeltaRx;
                 net.tx += root._tempDeltaTx;
                 // QML requires re-assigning the object to trigger property bindings for dicts sometimes, 
                 // or modifying it directly might not persist if not careful.
-                var newDict = JSON.parse(JSON.stringify(root.todayNetworks));
+                let newDict = JSON.parse(JSON.stringify(root.todayNetworks));
                 newDict[root.currentNetworkName] = net;
                 root.todayNetworks = newDict;
 
                 // Update the model dynamically without rebuilding if expanded
                 if (root.historyExpanded && historyModel.count > 0) {
-                    var topEntry = historyModel.get(0);
+                    let topEntry = historyModel.get(0);
                     if (topEntry.date === root.todayKey) {
-                        var r = 0;
-                        var t = 0;
+                        let r = 0;
+                        let t = 0;
                         if (root.selectedNetworkFilter === "All") {
                             r = root.todayRx;
                             t = root.todayTx;
@@ -774,18 +774,18 @@ PluginComponent {
     }
 
     // ── Load persisted data and start polling ──
-    Component.onCompleted: initData()
+    Component.onCompleted: root.initData()
 
     Connections {
         target: root
         function onPluginServiceChanged() {
-            initData();
+            root.initData();
         }
     }
 
     // ── Save on destruction ──
     Component.onDestruction: {
-        saveUsageData();
+        root.saveUsageData();
     }
 
     // ── Horizontal Bar Pill (for horizontal DankBar) ──
