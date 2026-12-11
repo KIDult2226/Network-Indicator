@@ -795,6 +795,21 @@ PluginComponent {
     property int customWidth: pluginData.customWidth || 160
     readonly property string reserveSpeedText: displayUnit === "kbps" ? "8888888 KB/s" : displayUnit === "mbps" ? "88888 MB/s" : "8888 MB/s"
     readonly property int speedSegments: displayMode === "combined" ? 1 : 2
+    // Fixed slot per speed string so the upload/download halves keep their own
+    // width and the arrows never move: widest = reserved text, custom = half
+    // of the pill after icons/spacing, text = natural.
+    readonly property real speedTextWidth: {
+        if (root.widthMode === "widest")
+            return Math.ceil(reserveMetrics.width);
+        if (root.widthMode === "custom") {
+            const usable = Math.max(0, root.customWidth);
+            if (root.speedSegments === 1)
+                return Math.max(0, usable - root.iconSize - 2);
+            const perSegment = (usable - Theme.spacingS) / 2;
+            return Math.max(0, perSegment - root.iconSize - 2);
+        }
+        return -1;
+    }
     readonly property real widestPillWidth: {
         const textWidth = Math.ceil(reserveMetrics.width);
         const online = speedSegments * (root.iconSize + 2 + textWidth) + (speedSegments - 1) * Theme.spacingS;
@@ -855,7 +870,9 @@ PluginComponent {
                     }
 
                     StyledText {
+                        width: root.speedTextWidth >= 0 ? root.speedTextWidth : implicitWidth
                         text: root.formatSpeed(root.totalSpeed)
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: root.pillTextSize
                         color: Theme.widgetTextColor
                         anchors.verticalCenter: parent.verticalCenter
@@ -880,7 +897,9 @@ PluginComponent {
                         }
                     }
                     StyledText {
+                        width: root.speedTextWidth >= 0 ? root.speedTextWidth : implicitWidth
                         text: root.formatSpeed(root.uploadSpeed)
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: root.pillTextSize
                         color: Theme.widgetTextColor
                         anchors.verticalCenter: parent.verticalCenter
@@ -905,7 +924,9 @@ PluginComponent {
                         }
                     }
                     StyledText {
+                        width: root.speedTextWidth >= 0 ? root.speedTextWidth : implicitWidth
                         text: root.formatSpeed(root.downloadSpeed)
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: root.pillTextSize
                         color: Theme.widgetTextColor
                         anchors.verticalCenter: parent.verticalCenter

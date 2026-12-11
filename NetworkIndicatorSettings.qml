@@ -174,7 +174,7 @@ PluginSettings {
     SelectionSetting {
         settingKey: "widthMode"
         label: I18n.trFor("networkIndicator", "Pill width")
-        description: I18n.trFor("networkIndicator", "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.")
+        description: I18n.trFor("networkIndicator", "How the bar pill sizes itself: follow the text, reserve a fixed slot for each speed (upload/download), or split a fixed width between them.")
         options: [
             { label: I18n.trFor("networkIndicator", "Follow text"), value: "text" },
             { label: I18n.trFor("networkIndicator", "Fixed to widest text"), value: "widest" },
