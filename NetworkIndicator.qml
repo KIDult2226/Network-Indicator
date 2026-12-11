@@ -788,93 +788,128 @@ PluginComponent {
         root.saveUsageData();
     }
 
+    // ── Pill width behaviour ──
+    // "text" = follow the formatted text, "widest" = reserve the widest speed
+    // string so the pill never resizes, "custom" = fixed pixel width.
+    property string widthMode: pluginData.widthMode || "text"
+    property int customWidth: pluginData.customWidth || 160
+    readonly property string reserveSpeedText: displayUnit === "kbps" ? "8888888 KB/s" : displayUnit === "mbps" ? "88888 MB/s" : "8888 MB/s"
+    readonly property int speedSegments: displayMode === "combined" ? 1 : 2
+    readonly property real widestPillWidth: {
+        const textWidth = Math.ceil(reserveMetrics.width);
+        const online = speedSegments * (root.iconSize + 2 + textWidth) + (speedSegments - 1) * Theme.spacingS;
+        const offline = root.iconSize + dims.offlineIconDelta;
+        return Math.ceil(Math.max(online, offline));
+    }
+
+    StyledTextMetrics {
+        id: reserveMetrics
+        font.pixelSize: root.pillTextSize
+        text: root.reserveSpeedText
+    }
+
     // ── Horizontal Bar Pill (for horizontal DankBar) ──
     horizontalBarPill: Component {
-        Row {
-            spacing: Theme.spacingS
+        Item {
+            id: pillRoot
 
-            // ── Offline state: differentiate wifi_off vs disconnected ──
-            DIcon {
-                visible: !root.interfaceFound
-                name: "android_wifi_3_bar_off"
-                size: root.iconSize + dims.offlineIconDelta
-                weight: 700
-                color: Theme.error
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            readonly property real naturalWidth: pillRow.implicitWidth
+            readonly property real targetWidth: root.widthMode === "widest" ? root.widestPillWidth : root.widthMode === "custom" ? Math.max(0, root.customWidth) : naturalWidth
 
-            // Combined mode: single total speed
+            implicitWidth: targetWidth
+            implicitHeight: pillRow.implicitHeight
+            clip: targetWidth > 0 && targetWidth < naturalWidth
+
+
             Row {
-                visible: root.interfaceFound && root.displayMode === "combined"
-                spacing: 2
-                anchors.verticalCenter: parent.verticalCenter
+                id: pillRow
+                y: (parent.height - height) / 2
+                x: pillRoot.targetWidth < pillRoot.naturalWidth ? 0 : (parent.width - width) / 2
+                spacing: Theme.spacingS
 
+                // ── Offline state: differentiate wifi_off vs disconnected ──
                 DIcon {
-                    name: "import_export"
-                    size: root.iconSize
-                    color: root.indicatorIconColor(root.totalSpeed, Theme.primary)
-                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !root.interfaceFound
+                    name: "android_wifi_3_bar_off"
+                    size: root.iconSize + dims.offlineIconDelta
                     weight: 700
-                    Behavior on color {
-                        ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                    color: Theme.error
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // Combined mode: single total speed
+                Row {
+                    visible: root.interfaceFound && root.displayMode === "combined"
+                    spacing: 2
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    DIcon {
+                        name: "import_export"
+                        size: root.iconSize
+                        color: root.indicatorIconColor(root.totalSpeed, Theme.primary)
+                        anchors.verticalCenter: parent.verticalCenter
+                        weight: 700
+                        Behavior on color {
+                            ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        }
+                    }
+
+                    StyledText {
+                        text: root.formatSpeed(root.totalSpeed)
+                        font.pixelSize: root.pillTextSize
+                        color: Theme.widgetTextColor
+                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
 
-                StyledText {
-                    text: root.formatSpeed(root.totalSpeed)
-                    font.pixelSize: root.pillTextSize
-                    color: Theme.widgetTextColor
+                // Separate mode: upload ↑
+                Row {
+                    visible: root.interfaceFound && root.displayMode === "separate"
+                    spacing: 2
                     anchors.verticalCenter: parent.verticalCenter
-                }
-            }
 
-            // Separate mode: upload ↑
-            Row {
-                visible: root.interfaceFound && root.displayMode === "separate"
-                spacing: 2
-                anchors.verticalCenter: parent.verticalCenter
-
-                DIcon {
-                    name: "arrow_upward"
-                    size: root.iconSize
-                    color: root.indicatorIconColor(root.uploadSpeed, Theme.error)
-                    anchors.verticalCenter: parent.verticalCenter
-                    weight: 700
+                    DIcon {
+                        name: "arrow_upward"
+                        size: root.iconSize
+                        color: root.indicatorIconColor(root.uploadSpeed, Theme.error)
+                        anchors.verticalCenter: parent.verticalCenter
+                        weight: 700
                     
-                    Behavior on color {
-                        ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        Behavior on color {
+                            ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        }
+                    }
+                    StyledText {
+                        text: root.formatSpeed(root.uploadSpeed)
+                        font.pixelSize: root.pillTextSize
+                        color: Theme.widgetTextColor
+                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
-                StyledText {
-                    text: root.formatSpeed(root.uploadSpeed)
-                    font.pixelSize: root.pillTextSize
-                    color: Theme.widgetTextColor
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
 
-            // Separate mode: download ↓
-            Row {
-                visible: root.interfaceFound && root.displayMode === "separate"
-                spacing: 2
-                anchors.verticalCenter: parent.verticalCenter
-
-                DIcon {
-                    name: "arrow_downward"
-                    size: root.iconSize
-                    color: root.indicatorIconColor(root.downloadSpeed, Theme.primary)
+                // Separate mode: download ↓
+                Row {
+                    visible: root.interfaceFound && root.displayMode === "separate"
+                    spacing: 2
                     anchors.verticalCenter: parent.verticalCenter
-                    weight: 700
+
+                    DIcon {
+                        name: "arrow_downward"
+                        size: root.iconSize
+                        color: root.indicatorIconColor(root.downloadSpeed, Theme.primary)
+                        anchors.verticalCenter: parent.verticalCenter
+                        weight: 700
                     
-                    Behavior on color {
-                        ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        Behavior on color {
+                            ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+                        }
                     }
-                }
-                StyledText {
-                    text: root.formatSpeed(root.downloadSpeed)
-                    font.pixelSize: root.pillTextSize
-                    color: Theme.widgetTextColor
-                    anchors.verticalCenter: parent.verticalCenter
+                    StyledText {
+                        text: root.formatSpeed(root.downloadSpeed)
+                        font.pixelSize: root.pillTextSize
+                        color: Theme.widgetTextColor
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
             }
         }
