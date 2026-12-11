@@ -172,6 +172,28 @@ PluginSettings {
         defaultValue: "separate"
     }
 
+    SelectionSetting {
+        settingKey: "widthMode"
+        label: I18n.trFor("networkIndicator", "Pill width")
+        description: I18n.trFor("networkIndicator", "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.")
+        options: [
+            { label: I18n.trFor("networkIndicator", "Follow text"), value: "text" },
+            { label: I18n.trFor("networkIndicator", "Fixed to widest text"), value: "widest" },
+            { label: I18n.trFor("networkIndicator", "Custom width"), value: "custom" }
+        ]
+        defaultValue: "text"
+    }
+
+    SliderSetting {
+        settingKey: "customWidth"
+        label: I18n.trFor("networkIndicator", "Custom width")
+        description: I18n.trFor("networkIndicator", "Pill width in pixels; only used by the custom width mode.")
+        defaultValue: 160
+        minimum: 80
+        maximum: 400
+        unit: "px"
+    }
+
     ToggleSetting {
         settingKey: "checkConnectivity"
         label: I18n.trFor("networkIndicator", "Check Internet Connectivity")

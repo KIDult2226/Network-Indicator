@@ -148,5 +148,23 @@
   },
   "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks.": {
     "Periodically check actual internet reachability via NetworkManager or fallback endpoints (gstatic.com, nmcheck.gnome.org). Disable if you prefer not to make outbound connectivity checks.": "定期通过 NetworkManager 或备用端点（gstatic.com、nmcheck.gnome.org）检查实际互联网可达性。若不想发出外部连通性检查，可关闭此选项。"
+  },
+  "Pill width": {
+    "Pill width": "指示器宽度"
+  },
+  "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.": {
+    "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.": "指示器宽度策略：跟随文字、预留最长文字宽度，或使用固定宽度。"
+  },
+  "Follow text": {
+    "Follow text": "跟随文字"
+  },
+  "Fixed to widest text": {
+    "Fixed to widest text": "固定为最长文字"
+  },
+  "Custom width": {
+    "Custom width": "自定义宽度"
+  },
+  "Pill width in pixels; only used by the custom width mode.": {
+    "Pill width in pixels; only used by the custom width mode.": "指示器宽度（像素），仅在自定义宽度模式生效。"
   }
 }
