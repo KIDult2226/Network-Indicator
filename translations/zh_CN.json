@@ -152,9 +152,6 @@
   "Pill width": {
     "Pill width": "指示器宽度"
   },
-  "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.": {
-    "How the bar pill sizes itself: follow the text, reserve the widest speed text, or use a fixed width.": "指示器宽度策略：跟随文字、预留最长文字宽度，或使用固定宽度。"
-  },
   "Follow text": {
     "Follow text": "跟随文字"
   },
@@ -166,5 +163,8 @@
   },
   "Pill width in pixels; only used by the custom width mode.": {
     "Pill width in pixels; only used by the custom width mode.": "指示器宽度（像素），仅在自定义宽度模式生效。"
+  },
+  "How the bar pill sizes itself: follow the text, reserve a fixed slot for each speed (upload/download), or split a fixed width between them.": {
+    "How the bar pill sizes itself: follow the text, reserve a fixed slot for each speed (upload/download), or split a fixed width between them.": "指示器宽度策略：跟随文字、为上传/下载各自预留固定宽度，或把固定宽度平分给两侧。"
   }
 }
