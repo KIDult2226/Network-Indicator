@@ -60,8 +60,7 @@ PluginSettings {
         width: parent.width
         text: "Network Indicator"
         font.pixelSize: Theme.fontSizeLarge
-        font.weight: Font.Bold
-        color: Theme.surfaceText
+        font.weight: Theme.fontWeightBold
     }
 
     StyledText {

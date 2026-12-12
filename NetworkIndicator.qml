@@ -747,7 +747,7 @@ PluginComponent {
                 StyledText {
                     text: root.formatSpeed(root.totalSpeed)
                     font.pixelSize: root.pillTextSize
-                    color: Theme.surfaceText
+                    color: Theme.widgetTextColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -772,7 +772,7 @@ PluginComponent {
                 StyledText {
                     text: root.formatSpeed(root.uploadSpeed)
                     font.pixelSize: root.pillTextSize
-                    color: Theme.surfaceText
+                    color: Theme.widgetTextColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -797,7 +797,7 @@ PluginComponent {
                 StyledText {
                     text: root.formatSpeed(root.downloadSpeed)
                     font.pixelSize: root.pillTextSize
-                    color: Theme.surfaceText
+                    color: Theme.widgetTextColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -841,7 +841,7 @@ PluginComponent {
                     text: root.formatSpeed(root.totalSpeed).replace(" ", "\n")
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: root.pillTextSize
-                    color: (!root.hasInternet && root.interfaceFound) ? Theme.warning : Theme.surfaceText
+                    color: Theme.widgetTextColor
                 }
             }
 
@@ -866,7 +866,7 @@ PluginComponent {
                     text: root.formatSpeed(root.uploadSpeed).replace(" ", "\n")
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: root.pillTextSize
-                    color: Theme.surfaceText
+                    color: Theme.widgetTextColor
                 }
             }
 
@@ -891,7 +891,7 @@ PluginComponent {
                     text: root.formatSpeed(root.downloadSpeed).replace(" ", "\n")
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: root.pillTextSize
-                    color: Theme.surfaceText
+                    color: Theme.widgetTextColor
                 }
             }
         }
@@ -932,8 +932,7 @@ PluginComponent {
                             StyledText {
                                 text: "Network Indicator"
                                 font.pixelSize: Theme.fontSizeLarge
-                                font.weight: Font.Bold
-                                color: Theme.surfaceText
+                                font.weight: Theme.fontWeightBold
                                 horizontalAlignment: Text.AlignHCenter
                                 width: parent.width
                             }
@@ -978,7 +977,7 @@ PluginComponent {
                                     StyledText {
                                         text: root.connectivityState === "portal" ? "Sign-in required" : "No internet access"
                                         font.pixelSize: Theme.fontSizeMedium
-                                        font.weight: Font.Bold
+                                        font.weight: Theme.fontWeightBold
                                         color: Theme.warning
                                         width: parent.width
                                         elide: Text.ElideRight
@@ -1032,8 +1031,7 @@ PluginComponent {
                                             ? "WiFi is turned off"
                                             : "No network connection"
                                         font.pixelSize: Theme.fontSizeMedium
-                                        font.weight: Font.Bold
-                                        color: Theme.surfaceText
+                                        font.weight: Theme.fontWeightBold
                                         width: parent.width
                                         elide: Text.ElideRight
                                     }
@@ -1096,7 +1094,7 @@ PluginComponent {
                                     StyledText {
                                         text: root.formatSpeed(root.downloadSpeed)
                                         font.pixelSize: Theme.fontSizeMedium
-                                        font.weight: Font.Bold
+                                        font.weight: Theme.fontWeightBold
                                         color: Theme.primary
                                         anchors.horizontalCenter: parent.horizontalCenter
                                     }
@@ -1124,7 +1122,7 @@ PluginComponent {
                                     StyledText {
                                         text: root.formatSpeed(root.uploadSpeed)
                                         font.pixelSize: Theme.fontSizeMedium
-                                        font.weight: Font.Bold
+                                        font.weight: Theme.fontWeightBold
                                         color: Theme.error
                                         anchors.horizontalCenter: parent.horizontalCenter
                                     }
@@ -1168,7 +1166,7 @@ PluginComponent {
                                 StyledText {
                                     text: root.formatBytes(root.todayRx + root.todayTx)
                                     font.pixelSize: Theme.fontSizeLarge
-                                    font.weight: Font.Bold
+                                    font.weight: Theme.fontWeightBold
                                     color: Theme.surfaceVariantText
                                 }
                             }
@@ -1237,7 +1235,7 @@ PluginComponent {
                         width: parent.width - Theme.spacingM
                         text: "Last 30 Days"
                         font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.Bold
+                        font.weight: Theme.fontWeightBold
                         color: Theme.surfaceVariantText
                         bottomPadding: Theme.spacingXS
                     }
@@ -1280,7 +1278,7 @@ PluginComponent {
                                         anchors.centerIn: parent
                                         text: filterChip.name
                                         font.pixelSize: Theme.fontSizeSmall
-                                        font.weight: root.selectedNetworkFilter === filterChip.name ? Font.Bold : Font.Normal
+                                        font.weight: root.selectedNetworkFilter === filterChip.name ? Theme.fontWeightBold : Theme.fontWeight
                                         color: root.selectedNetworkFilter === filterChip.name ? Theme.primary : Theme.surfaceVariantText
                                     }
 
@@ -1352,7 +1350,7 @@ PluginComponent {
                                     id: dateLabel
                                     text: historyRow.date === root.todayKey ? "Today" : historyRow.label
                                     font.pixelSize: Theme.fontSizeSmall
-                                    font.weight: historyRow.date === root.todayKey ? Font.Bold : Font.Normal
+                                    font.weight: historyRow.date === root.todayKey ? Theme.fontWeightBold : Theme.fontWeight
                                     color: historyRow.date === root.todayKey ? Theme.primary : Theme.surfaceVariantText
                                     width: Math.max(dims.dateLabelMinWidth, implicitWidth)
                                     anchors.verticalCenter: parent.verticalCenter
@@ -1422,8 +1420,7 @@ PluginComponent {
                                 StyledText {
                                     text: "Total"
                                     font.pixelSize: Theme.fontSizeSmall
-                                    font.weight: Font.Bold
-                                    color: Theme.surfaceText
+                                    font.weight: Theme.fontWeightBold
                                     width: Math.max(dims.dateLabelMinWidth, implicitWidth)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -1437,8 +1434,7 @@ PluginComponent {
                                     id: overallLabel
                                     text: root.selectedNetworkFilter ? root.formatBytes(root.getOverallUsage()) : ""
                                     font.pixelSize: Theme.fontSizeSmall
-                                    font.weight: Font.Bold
-                                    color: Theme.surfaceText
+                                    font.weight: Theme.fontWeightBold
                                     horizontalAlignment: Text.AlignRight
                                     width: Math.max(dims.valueLabelMinWidth, implicitWidth)
                                     anchors.verticalCenter: parent.verticalCenter
