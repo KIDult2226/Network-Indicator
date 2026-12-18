@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **Y900 / 8E (SM8750) fork modifications** — maintained by [KIDult2226](https://github.com/KIDult2226) · part of the [Y900 / TB522FU Linux porting hub](https://github.com/KIDult2226/y900-porting).
+>
+> **通用 / Universal**
+> - DMS top-bar network widget: per-process network speed card (NetUsageService), total/download/upload sort buttons sharing selectItem, lazy 1.2s polling only while popout is visible, wider popout, zh_CN translations, width modes.
+>
+> **Y900 / 8E (SM8750) 专用 / specific**
+> - Integrated into the Y900 Dux top bar; per-process stats are per-socket and deliberately separate from /proc/net/dev totals.
+>
+> **Branch**: `main` · **Release**: [`y900-20261218`](https://github.com/KIDult2226/Network-Indicator/releases/tag/y900-20261218) · Release asset is the installable DMS/QML plugin archive.
+
+---
+
 # 🌐 Network Indicator — DankBar Widget
 
 A real time network speed and data usage monitor plugin for [DankMaterialShell](https://danklinux.com/docs/dankmaterialshell/overview). It internet speed directly in your DankBar, and automatically tracks your daily data usage!
