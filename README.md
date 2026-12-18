@@ -11,6 +11,30 @@
 
 ---
 
+## 总览 / Overview
+
+![Y900 Dux 顶栏网络指示器与弹层](docs/assets/y900/overview.png)
+
+实机：Lenovo Y900 13"（TB522FU / SM8750）· Arch Linux ARM64 · Dux Shell 2.0 顶栏集成 · 3840×2560 @120Hz 3× HiDPI。
+
+### 一眼看懂有什么改变 / At a glance
+
+| 方面 | 上游原版 | 本 fork |
+| --- | --- | --- |
+| 顶栏显示 | 仅总速度 | 顶栏实时 ↓/↑ 速度，点击打开更宽弹层 |
+| 进程卡片 | 无 | 按进程（socket）统计下载/上传，总计/下载/上传排序按钮共享选择态 |
+| 轮询 | 常驻轮询 | 仅弹层可见时 1.2s 懒轮询 |
+| 语言 / 布局 | 英文 | zh_CN 翻译、宽度模式、Y900 Dux 顶栏集成 |
+| 统计口径 | — | 进程统计按 socket，与 `/proc/net/dev` 总流量分开说明 |
+
+### GIF 演示 / Demos
+
+| 功能 | 演示 |
+| --- | --- |
+| 真实下载流量 + 进程列表 + 总计/下载/上传排序切换 | ![Network indicator live traffic and sort](docs/assets/y900/demo-live-sort.gif) |
+
+---
+
 # 🌐 Network Indicator — DankBar Widget
 
 A real time network speed and data usage monitor plugin for [DankMaterialShell](https://danklinux.com/docs/dankmaterialshell/overview). It internet speed directly in your DankBar, and automatically tracks your daily data usage!
