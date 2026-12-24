@@ -7,7 +7,7 @@
 > **Y900 / 8E (SM8750) 专用 / specific**
 > - Integrated into the Y900 Dux top bar; per-process stats are per-socket and deliberately separate from /proc/net/dev totals.
 >
-> **Branch**: `main` · **Release**: [`y900-20261218`](https://github.com/KIDult2226/Network-Indicator/releases/tag/y900-20261218) · Release asset is the installable DMS/QML plugin archive.
+> **Branch**: `main` (`6a72f07f05`) · **Release**: [`y900-20261218-r2`](https://github.com/KIDult2226/Network-Indicator/releases/tag/y900-20261218-r2) · Release asset is the installable DMS/QML plugin archive.
 
 ---
 
